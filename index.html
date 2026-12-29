@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#0c0c0e">
   <meta name="robots" content="noindex,nofollow">
   <title>베트남 프라이빗 VIP 투어</title>
-  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/site.css?v=club1">
   <link rel="icon" href="assets/images/velor.svg" type="image/svg+xml">
-  <script defer src="assets/js/content.js"></script>
-  <script defer src="assets/js/site.js"></script>
+  <script defer src="assets/js/content.js?v=club1"></script>
+  <script defer src="assets/js/site.js?v=club1"></script>
 </head>
 <body>
   <a class="skip" href="#packages">패키지로 바로 가기</a>
@@ -26,6 +26,7 @@
     <symbol id="photos" viewBox="0 0 24 24"><rect x="5" y="3" width="16" height="15" rx="2"/><path d="M2 6v13a2 2 0 0 0 2 2h14M5 15l5-5 4 4 3-3 4 4"/><circle cx="16" cy="7.4" r="1.4"/></symbol>
     <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 4v-1H3v13h1"/></symbol>
   </svg>
   <header class="site-header" id="header">
@@ -33,12 +34,14 @@
       <a class="brand" href="#home"></a>
       <nav id="nav" aria-label="주요 메뉴">
         <a href="#packages">투어 패키지</a>
+        <a href="#membership">멤버십</a>
         <a href="#services">프라이빗 서비스</a>
         <a href="#process">이용 절차</a>
         <a href="#faq">자주 묻는 질문</a>
       </nav>
       <div class="header-actions">
-        <button type="button" class="contact" data-inquiry><svg class="icon"><use href="#chat"/></svg>1:1 상담 문의</button>
+        <a class="mobile-club" href="#membership">멤버십</a>
+        <button type="button" class="contact" data-inquiry aria-label="1:1 상담 문의"><svg class="icon"><use href="#chat"/></svg><span>1:1 상담<span class="contact-more"> 문의</span></span></button>
         <button type="button" id="menu" aria-label="메뉴 열기" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
       </div>
     </div>
@@ -78,6 +81,33 @@
       </div>
       <div id="cards"></div>
       <p class="disclaimer" id="pricing-note"></p>
+    </section>
+    <section id="membership" class="section" aria-labelledby="membership-title">
+      <div class="wrap club-grid">
+        <div class="club-intro">
+          <div class="eyebrow">Members Club</div>
+          <h2 id="membership-title">프라이빗 멤버십</h2>
+        </div>
+        <div class="tier-list" role="group" aria-label="등급별 이용 안내"></div>
+        <div class="pass-stage" aria-hidden="true">
+          <div class="club-pass">
+            <div class="pass-brand"><img alt=""><span></span></div>
+            <span class="pass-tier" lang="en"></span>
+            <div class="pass-foot">PRIVATE MEMBER</div>
+            <svg class="pass-compass" viewBox="-60 -60 120 120" fill="none" stroke="currentColor">
+              <circle r="39" opacity=".55"/><circle r="35" stroke-dasharray="1 3" opacity=".7"/>
+              <path d="M-22-22 0-9 22-22 9 0 22 22 0 9-22 22-9 0Z"/>
+              <path d="M0-53 8-8 53 0 8 8 0 53-8 8-53 0-8-8Z"/>
+              <path d="M0 0V-53L8-8ZM0 0H53L8 8ZM0 0V53L-8 8ZM0 0H-53L-8-8Z" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+        <div class="club-info">
+          <div id="tier-info" aria-live="polite" aria-atomic="true"></div>
+          <p id="club-status">상세 일정과 회원 전용 혜택은 등급 확인 후 개별 안내합니다.</p>
+          <button class="button gold" type="button" id="club-contact"><span>멤버십 문의</span><svg class="icon"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
     </section>
     <section id="services" class="section">
       <div class="wrap service-grid">
@@ -122,7 +152,7 @@
     <div class="viewer-header">
       <h2 id="viewer-title"></h2>
       <button type="button" class="circle" aria-label="사진 닫기" autofocus><svg class="icon"><use href="#close"/></svg></button>
-      <button type="button" id="photo-detail">상세 일정<svg class="icon"><use href="#diagonal"/></svg></button>
+      <button type="button" id="photo-detail">상품 안내<svg class="icon"><use href="#diagonal"/></svg></button>
     </div>
     <div class="viewer-body"></div>
   </dialog>
@@ -143,7 +173,7 @@
     <h2 id="modal-title" tabindex="-1">1:1 상담 문의</h2>
     <p class="form-note"></p>
     <form id="inquiry">
-      <label>희망 패키지<select name="tour"></select></label>
+      <label>문의 항목<select name="tour"></select></label>
       <div class="fields">
         <label>출발일 <small>선택</small><input type="date" name="start"></label>
         <label>인원<select name="people"></select></label>
