@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#0c0c0e">
   <meta name="robots" content="noindex,nofollow">
   <title>베트남 프라이빗 VIP 투어</title>
-  <link rel="stylesheet" href="assets/css/site.css?v=club1">
+  <link rel="stylesheet" href="assets/css/site.css?v=club2">
   <link rel="icon" href="assets/images/velor.svg" type="image/svg+xml">
-  <script defer src="assets/js/content.js?v=club1"></script>
-  <script defer src="assets/js/site.js?v=club1"></script>
+  <script defer src="assets/js/content.js?v=club2"></script>
+  <script defer src="assets/js/site.js?v=club2"></script>
 </head>
 <body>
   <a class="skip" href="#packages">패키지로 바로 가기</a>
@@ -26,6 +26,10 @@
     <symbol id="photos" viewBox="0 0 24 24"><rect x="5" y="3" width="16" height="15" rx="2"/><path d="M2 6v13a2 2 0 0 0 2 2h14M5 15l5-5 4 4 3-3 4 4"/><circle cx="16" cy="7.4" r="1.4"/></symbol>
     <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="bed" viewBox="0 0 24 24"><path d="M2 20v-6q0-3 3-3h14q3 0 3 3v6M2 17h20M4 11V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5M7 11V8h10v3m-5 0V8"/></symbol>
+    <symbol id="car" viewBox="0 0 24 24"><path d="m3 11 2-5q.4-1 2-1h10q1.6 0 2 1l2 5m-18 0h18l1 2v5H2v-5l1-2ZM4 18v2m16-2v2M5 14h2m10 0h2M3 10 1 9m20 1 2-1"/></symbol>
+    <symbol id="lounge" viewBox="0 0 24 24"><path d="M5 18v2m14-2v2M4 10V7q0-3 3-3h10q3 0 3 3v3M6 14h12v-2a2 2 0 1 1 4 0v4q0 2-2 2H4q-2 0-2-2v-4a2 2 0 1 1 4 0v2Zm6-10v10"/></symbol>
+    <symbol id="dinner" viewBox="0 0 24 24"><path d="M2 17h20M4 17a8 8 0 1 1 16 0M10 5h4m-2 0v4M4 20h16"/></symbol>
     <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 4v-1H3v13h1"/></symbol>
   </svg>
@@ -80,7 +84,7 @@
         <button class="compare" type="button" id="compare-btn"><svg class="icon"><use href="#compare"/></svg>패키지 비교하기</button>
       </div>
       <div id="cards"></div>
-      <p class="disclaimer" id="pricing-note"></p>
+      <p class="disclaimer" id="package-note"></p>
     </section>
     <section id="membership" class="section" aria-labelledby="membership-title">
       <div class="wrap club-grid">
@@ -103,9 +107,13 @@
           </div>
         </div>
         <div class="club-info">
+          <div class="club-cities"></div>
           <div id="tier-info" aria-live="polite" aria-atomic="true"></div>
-          <p id="club-status">상세 일정과 회원 전용 혜택은 등급 확인 후 개별 안내합니다.</p>
-          <button class="button gold" type="button" id="club-contact"><span>멤버십 문의</span><svg class="icon"><use href="#arrow"/></svg></button>
+          <div class="club-buttons">
+            <button class="button gold" type="button" id="club-contact"><span>구성 문의</span><svg class="icon"><use href="#arrow"/></svg></button>
+            <button class="compare" type="button" id="tier-compare"><svg class="icon"><use href="#compare"/></svg>등급 비교</button>
+          </div>
+          <p id="club-status">상세 일정과 회원 전용 혜택은 개별 상담에서 안내합니다.</p>
         </div>
       </div>
     </section>
@@ -163,7 +171,7 @@
           <span class="meta"></span>
           <span class="card-title"></span>
           <span class="amenities"></span>
-          <span class="card-footer"><span class="price"></span><span class="circle"><svg class="icon"><use href="#diagonal"/></svg></span></span>
+          <span class="card-footer"><span>등급별 구성 보기</span><span class="circle"><svg class="icon"><use href="#diagonal"/></svg></span></span>
         </span>
       </button>
     </article>
@@ -173,7 +181,8 @@
     <h2 id="modal-title" tabindex="-1">1:1 상담 문의</h2>
     <p class="form-note"></p>
     <form id="inquiry">
-      <label>문의 항목<select name="tour"></select></label>
+      <label>희망 패키지<select name="tour"></select></label>
+      <label>관심 등급<select name="level"></select></label>
       <div class="fields">
         <label>출발일 <small>선택</small><input type="date" name="start"></label>
         <label>인원<select name="people"></select></label>
