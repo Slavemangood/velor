@@ -43,8 +43,8 @@
 
   const paymentRule = membership.amount.replace("{brand}", brand.name);
   const membershipFAQ = [
-    ["회원 등급은 어떻게 정해지나요?", membership.basis + " 횟수별 기준은 " + tiers.map(t => t.visits + " " + t.name).join(", ") + "입니다."],
-    ["누적 이용금액에 포함되는 항목은 무엇인가요?", paymentRule]
+    ["회원 등급은 어떻게 정해지나요?", membership.basis],
+    ["누적 결제금액에는 어떤 항목이 포함되나요?", paymentRule]
   ];
 
   // 브랜딩 및 내비게이션
@@ -330,14 +330,14 @@
   function markActive(group, value) {
     for (const btn of group.children) btn.setAttribute("aria-pressed", btn.value === value.id);
   }
-  function setupSwitch(group, items, label, handler) {
+  function setupSwitch(group, items, label, handler, { showVisits = false } = {}) {
     group.setAttribute("role", "group");
     group.setAttribute("aria-label", label);
     items.forEach(item => {
       const btn = el("button", "", item.city || item.name);
       btn.type = "button";
       btn.value = item.id;
-      if (item.visits) btn.append(el("small", "visits", item.visits));
+      if (showVisits && item.visits) btn.append(el("small", "visits", item.visits));
       btn.onclick = () => {
         if (btn.getAttribute("aria-pressed") !== "true") handler(item);
       };
@@ -366,8 +366,8 @@
     const watermark = one(".pass-mark");
     if (watermark) watermark.src = brand.logo;
     const policy = one(".club-policy p");
-    if (policy) policy.append(membership.basis, el("br"), paymentRule);
-    setupSwitch(tierList, tiers, "멤버십 등급 선택", tier => selectOffer(currentPackage, tier));
+    if (policy) policy.textContent = membership.basis;
+    setupSwitch(tierList, tiers, "멤버십 등급 선택", tier => selectOffer(currentPackage, tier), { showVisits: true });
     setupSwitch(cityList, packages, "멤버십 도시 선택", p => selectOffer(p, currentTier));
     one("#club-contact").onclick = () => showInquiry(currentPackage, currentTier);
     one("#tier-compare").onclick = () => showComparison("tiers");
@@ -508,9 +508,8 @@
       if (columns.length > 3) table.style.minWidth = (columns.length + 1) * 128 + "px";
       const head = table.createTHead().insertRow();
       head.append(el("th", "", byTier ? "등급" : "도시"));
-      columns.forEach(({title, tier: tierForHeader}) => {
+      columns.forEach(({title}) => {
         const th = el("th", "", title);
-        if (byTier) th.append(el("small", "visits", tierForHeader.visits));
         th.scope = "col";
         head.append(th);
       });
@@ -565,7 +564,7 @@
     tour.value = p?.id || "";
     if (level) {
       level.add(new Option("등급 안내 요청", ""));
-      tiers.forEach(t => level.add(new Option(t.name + " · " + t.visits, t.id)));
+      tiers.forEach(t => level.add(new Option(t.name, t.id)));
       level.value = tier?.id || "";
     }
     for (let count = 1; count <= 10; count++) people.add(new Option(count + "명"));
