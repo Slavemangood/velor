@@ -170,7 +170,7 @@ h1 em {
 .card-title { margin: 4px 0 6px; font-size: clamp(21px, 1.75vw, 26px); font-weight: 500; letter-spacing: -.05em; }
 .amenities { margin-bottom: 20px; font-size: 14px; color: var(--muted); }
 .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; border-top: 1px solid var(--line); padding-top: 15px; }
-.price { font-size: 18px; font-weight: 500; }
+.card-footer > span:first-child { color: #e9e1d5; font-size: 15px; font-weight: 500; }
 .card .circle { width: 36px; height: 36px; color: var(--gold); border-color: #d5b78270; }
 .card .circle .icon { width: 18px; }
 .card-link:hover .circle { background: var(--gold); color: var(--ink); }
@@ -220,46 +220,59 @@ h1 em {
 [data-tone="platinum"] .pass-tier { font-size: 11cqi; }
 .pass-foot { font: 600 2.3cqi/1 Arial, sans-serif; letter-spacing: .22em; }
 .club-info { grid-area: info; }
-#tier-info h3 { font-size: 19px; }
-#tier-info ul { display: grid; gap: 6px; margin-top: 12px; list-style: none; }
-#tier-info li { display: flex; align-items: baseline; gap: 10px; color: #d0ccc6; font-size: 15px; }
-#tier-info .icon { align-self: flex-start; margin-top: 4px; width: 16px; height: 16px; color: var(--gold); }
-.club-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 17px; margin-top: 14px; font-size: 14px; }
-.club-links > span { color: var(--muted); }
-.club-links .plain { gap: 3px; min-height: 42px; font-weight: 500; }
-.club-links .icon { width: 15px; height: 15px; }
-.club-links .plain:hover, .member-gate .plain:hover { color: var(--gold-light); }
-#club-contact { margin-top: 22px; }
-#club-status { color: var(--muted); font-size: 13px; margin-top: 4px; }
-.meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; }
-.tier-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: #d4cfc6; letter-spacing: 0; }
-.tier-tag .icon { width: 14px; height: 14px; }
-.member-gate { padding: 22px; margin-top: 25px; border: 1px solid #dfc29442; border-radius: 4px; background: #dfc29406; }
-.member-gate strong { color: var(--gold-light); font-weight: 500; }
-.member-gate strong .icon { width: 18px; margin-right: 8px; vertical-align: -.3em; }
-.member-gate p { margin: 10px 0; }
-.member-gate .plain { margin-top: 6px; font-size: 14px; }
+.club-cities { display: flex; gap: 4px; padding: 4px; background: #ffffff06; border: 1px solid var(--line); border-radius: 5px; }
+.club-cities button { flex: 1; color: var(--muted); font-size: 14px; border-radius: 3px; min-height: 38px; padding: 0 6px; }
+.club-cities button:hover { color: var(--text); }
+.club-cities button[aria-pressed=true] { color: var(--gold-light); background: #dcbc831e; box-shadow: 0 1px 4px #0003; }
+.specs { display: grid; grid-template-columns: auto 1fr; margin: 12px 0 0; font-size: 15px; }
+.specs dt, .specs dd { padding: 11px 0; border-bottom: 1px solid var(--line); margin: 0; }
+.specs dt { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
+.specs dd { text-align: right; padding-left: 14px; }
+.specs .icon { color: var(--gold); width: 19px; height: 19px; }
+.club-buttons, .offer-head { display: flex; align-items: center; gap: 24px; margin-top: 24px; }
+.club-buttons .compare { flex: none; }
+#club-status { color: var(--muted); font-size: 13px; margin-top: 15px; }
+.offer-head { justify-content: space-between; }
+.offer-head h3 { margin: 0; color: var(--text); }
+.detail .tier-list { margin: 8px 0 0; justify-content: space-around; }
+.detail .tier-list button { flex: 1; }
+.member-note { display: flex; gap: 8px; align-items: baseline; font-size: 14px; color: var(--gold-light); margin: 24px 0 12px; }
+.member-note .icon { align-self: flex-start; margin-top: 3px; }
+.comparison .club-cities { margin-top: 22px; max-width: 456px; }
+.comparison .plain + p { margin-top: 12px; }
+.comparison td { text-wrap: balance; }
+.comparison th { line-height: 1.5; }
+.comparison td .plain { min-height: 38px; }
 @media (max-width: 900px) {
   .mobile-club { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; white-space: nowrap; }
   .club-grid { grid-template-columns: 46% 49%; }
-  .club-links { gap: 0 11px; }
+  .specs { font-size: 14px; }
+  .specs dt { font-size: 13px; gap: 8px; }
+  .club-buttons { gap: 14px; }
+  #club-contact { padding-inline: 16px; gap: 12px; }
 }
 @media (max-width: 760px) {
   .club-grid { grid-template-columns: 100%; grid-template-areas: "intro" "tiers" "pass" "info"; max-width: 520px; }
-  .tier-list { margin: 18px 0 29px; gap: 0; justify-content: space-around; }
+  .tier-list { gap: 0; justify-content: space-around; }
   .tier-list button { flex: 1; font-size: 21px; }
-  .pass-stage { margin: 4px 0 32px; }
   .club-pass { width: 94%; transform: rotate(-3deg); }
-  #club-contact { width: 100%; margin-top: 18px; }
-  #tier-info h3 { font-size: 18px; }
-  #tier-info li { font-size: 14px; }
+  #membership { padding-block: 40px; }
+  .club-buttons { margin-top: 18px; gap: 18px; }
+  #club-contact { flex: 1; }
+  .specs { margin-top: 6px; }
+  .specs dt, .specs dd { padding-block: 8px; }
+  .specs .icon { width: 17px; }
+  .tier-list { margin-block: 12px 22px; }
+  .pass-stage { margin: 0 auto 24px; width: 90%; max-width: 370px; }
   #club-status { font-size: 12px; }
 }
 @media (max-width: 680px) {
   .mobile-club { font-size: 13px; }
   .contact-more { display: none; }
   .header-wrap { gap: 4px; }
-  .member-gate { padding: 16px; }
+  .comparison .tier-list { margin-bottom: 12px; }
+  .detail .actions .button { padding-inline: 10px; gap: 8px; }
+  .specs dd { padding-left: 7px; }
 }
 @media (max-width: 410px) {
   .header-wrap .header-actions { gap: 9px; }
@@ -269,7 +282,10 @@ h1 em {
 @media (max-width: 359px) {
   .header-wrap .brand { font-size: 18px; }
   .header-wrap .brand img { width: 24px; }
-  .mobile-club, .club-links { font-size: 12px; }
+  .mobile-club { font-size: 12px; }
+  #club-contact { padding-inline: 7px; gap: 6px; font-size: 13px; }
+  .specs { font-size: 13px; }
+  .club-cities button { font-size: 13px; }
   .header-wrap .header-actions { gap: 6px; }
 }
 
@@ -323,13 +339,8 @@ dialog::backdrop { background: #020205c7; backdrop-filter: blur(7px); }
 dialog h2 { font-size: 30px; outline: none !important; }
 dialog h3 { margin: 30px 0 12px; font-size: 18px; color: var(--gold); }
 .lead, .form-note { margin: 14px 0 25px; color: #c9c6c2; font-size: 15px; line-height: 1.8; }
-.fee { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 15px; border-block: 1px solid var(--line); padding: 18px 0; }
-.fee strong { font-size: 21px; font-weight: 500; }
-.fee span, .muted { font-size: 14px; color: var(--muted); }
+.muted { font-size: 14px; color: var(--muted); }
 .muted + .muted { margin-top: 10px; }
-.include { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 16px; font-size: 15px; }
-.include li { display: flex; align-items: baseline; gap: 9px; }
-.include .icon { color: var(--gold); width: 16px; height: 16px; align-self: start; margin-top: 4px; }
 .actions { display: flex; position: sticky; bottom: 0; padding: 16px 42px; border-top: 1px solid var(--line); background: #141416fa; gap: 14px; }
 .actions .gold { flex: 1; }
 .actions .back { padding-inline: 12px; }
@@ -457,8 +468,7 @@ textarea { resize: vertical; }
   #modal-body, .detail-copy { padding: 34px 22px; }
   .close { top: 10px; margin-right: 10px; }
   dialog h2 { font-size: 25px; }
-  .lead, .muted, .form-note, .include { font-size: 14px; }
-  .include { grid-template-columns: 1fr; }
+  .lead, .muted, .form-note { font-size: 14px; }
   .actions { padding: 12px 20px; }
   .comparison #modal-body { padding: 32px 12px; }
   .table-wrap { margin-top: 18px; }
