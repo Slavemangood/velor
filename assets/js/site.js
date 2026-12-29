@@ -23,7 +23,7 @@
   const duration = p => p.nights + "박 " + (p.nights + 1) + "일";
   const intro = p => p.city + "  ·  " + duration(p);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const preview = brand.preview ? "테스트 페이지입니다. 실제 예약은 진행되지 않습니다." : "";
+  const preview = brand.preview ? "이 페이지는 시안이며 실제 예약은 받지 않습니다." : "";
 
   // HTTPS 배포 시에는 jQuery로 접힘 효과를 적용합니다. 로컬 파일과 통신 실패 시에도 즉시 열립니다.
   if (location.protocol === "https:" && !window.jQuery) {
@@ -44,7 +44,7 @@
   const paymentRule = membership.amount.replace("{brand}", brand.name);
   const membershipFAQ = [
     ["회원 등급은 어떻게 정해지나요?", membership.basis + " " + membership.visits],
-    ["누적 결제금액에는 어떤 항목이 포함되나요?", paymentRule]
+    ["누적 결제금액은 어떻게 계산하나요?", paymentRule]
   ];
 
   // 브랜딩 및 내비게이션
@@ -476,7 +476,7 @@
     const info = el("div", "offer-info");
     info.setAttribute("aria-live", "polite");
     const note = el("p", "member-note");
-    note.append(icon("lock"), "세부 일정과 회원 혜택은 개별로 안내해 드립니다.");
+    note.append(icon("lock"), "자세한 일정과 회원 혜택은 상담 시 안내해 드립니다.");
     panel.append(tabHead, tabs, info, note, el("p", "muted", terms.notice + " " + terms.excludes));
     if (preview) panel.append(el("p", "muted", preview));
     const actions = el("div", "actions");
@@ -487,7 +487,7 @@
       selectOffer(p, tier);
       markActive(tabs, tier);
       info.replaceChildren(featureList(p, tier));
-      contact.replaceChildren(tier.name + " 구성 문의", icon("arrow"));
+      contact.replaceChildren(tier.name + " 일정 문의", icon("arrow"));
     };
     setupSwitch(tabs, tiers, p.city + " 등급 선택", renderOffer);
     renderOffer(currentTier);
@@ -565,13 +565,13 @@
     const {tour, level, people, start, memo} = form.elements;
     const chat = /^https:\/\//i.test(brand.chatUrl);
     one(".form-note", content).textContent = chat
-      ? "문의를 복사한 후 상담 채널에 붙여 넣어 주세요. 이곳에서 자동 전송되지는 않습니다."
-      : "아래 내용을 복사해 상담에 사용하세요. 이 페이지에서는 문의가 전송되지 않습니다.";
-    tour.add(new Option("맞춤 일정 상담", ""));
+      ? "작성한 내용을 복사해 상담 채널에 붙여 넣어 주세요."
+      : "문의 내용을 작성해 복사할 수 있습니다. 테스트 페이지에서는 담당자에게 전송되지 않습니다.";
+    tour.add(new Option("상담 후 결정", ""));
     packages.forEach(p => tour.add(new Option(p.name + " · " + duration(p), p.id)));
     tour.value = p?.id || "";
     if (level) {
-      level.add(new Option("등급 안내 요청", ""));
+      level.add(new Option("등급 상담 필요", ""));
       tiers.forEach(t => level.add(new Option(t.name + " · " + t.visits, t.id)));
       level.value = tier?.id || "";
     }
@@ -588,23 +588,24 @@
     });
     form.onsubmit = async e => {
       e.preventDefault();
+      const destination = packages.find(item => item.id === tour.value);
       const requested = tiers.find(t => t.id === level?.value);
       const text = [
-        "[" + brand.name + "] " + tour.selectedOptions[0].text + " 문의드립니다.",
-        requested ? "문의 등급 " + requested.name : "등급별 구성 안내를 부탁드립니다.",
-        "출발일 " + (start.value || "미정"),
-        "인원 " + people.value, memo.value.trim()
+        "안녕하세요. " + (destination?.name || "베트남 여행") + " 문의드립니다.",
+        "인원은 " + people.value + "이고, " + (start.value ? start.value + " 출발 예정입니다." : "출발일은 아직 정하지 않았습니다."),
+        requested ? requested.name + " 등급으로 가능한 일정을 안내해 주세요." : "등급별로 어떤 차이가 있는지 궁금합니다.",
+        memo.value.trim()
       ].filter(Boolean).join("\n");
       try {
         await navigator.clipboard.writeText(text);
-        status.textContent = "문의 문구를 복사했습니다. " + (chat ? "상담 채널에 붙여 넣어 주세요." : "자동 전송되지 않습니다.");
+        status.textContent = "문의 내용을 복사했습니다. " + (chat ? "상담 채널에 붙여 넣어 주세요." : "자동 전송되지 않습니다.");
         fallback.hidden = true;
       } catch {
         fallback.hidden = false;
         fallback.value = text;
         fallback.focus();
         fallback.select();
-        status.textContent = "아래 문구를 선택해 직접 복사해 주세요.";
+        status.textContent = "아래 내용을 선택해 복사해 주세요.";
       }
     };
     if (chat) {
