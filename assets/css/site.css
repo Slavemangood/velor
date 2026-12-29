@@ -189,7 +189,6 @@ h1 em {
 .tier-list button:hover, .tier-list button[aria-pressed=true] { color: var(--gold-light); }
 .tier-list button[aria-pressed=true]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 1px; background: currentColor; }
 .visits { display: block; font: 400 12px/1.5 var(--sans); letter-spacing: .01em; margin-top: 4px; color: inherit; }
-th .visits { color: var(--muted); font-size: 11px; }
 .pass-stage { grid-area: pass; display: flex; align-items: center; justify-content: center; min-width: 0; }
 .club-pass {
   position: relative; isolation: isolate; overflow: hidden; width: min(94%, 490px); aspect-ratio: 1.68;
