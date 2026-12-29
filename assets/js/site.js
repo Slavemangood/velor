@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const { brand, packages, terms, services, steps, faq } = window.TOUR;
+  const { brand, packages, terms, services, steps, faq, tiers = [] } = window.TOUR;
   const one = (selector, root = document) => root.querySelector(selector);
   const all = (selector, root = document) => [...root.querySelectorAll(selector)];
   const el = (tag, className, text) => {
@@ -20,7 +20,13 @@
     return svg;
   };
   const pad = n => String(n).padStart(2, "0");
-  const duration = p => (p.days.length - 1) + "박 " + p.days.length + "일";
+  const duration = p => p.nights + "박 " + (p.nights + 1) + "일";
+  const tierOf = p => tiers.find(t => t.id === p.minTier);
+  const tierLabel = p => {
+    const tier = tierOf(p);
+    if (!tier) return "등급 문의";
+    return tier.name + (tier === tiers.at(-1) ? " 전용" : " 이상");
+  };
   const price = p => p.price == null ? "개별 견적" : p.price.toLocaleString("ko-KR") + "원~";
   const intro = p => p.city + "  ·  " + duration(p);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -268,7 +274,7 @@
     const tour = packages.find(p => p.id === viewer.dataset.tour);
     viewer.close();
     if (!modal.open) showDetail(tour);
-    one(".day", modal).scrollIntoView({block: "center", behavior: reduced.matches ? "instant" : "smooth"});
+    one(".member-gate", modal)?.scrollIntoView({block: "center", behavior: reduced.matches ? "instant" : "smooth"});
   };
   viewer.addEventListener("close", () => one(".viewer-body").replaceChildren());
   viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); });
@@ -290,12 +296,78 @@
       badge.hidden = !p.label;
     }
     one(".meta", card).textContent = intro(p);
+    const tag = el("span", "tier-tag");
+    tag.append(icon("lock"), tierLabel(p));
+    one(".meta", card).append(tag);
     one(".card-title", card).textContent = p.name;
     one(".amenities", card).textContent = p.stay + " · " + p.nightlife;
     one(".price", card).textContent = price(p);
     one(".card-link", card).onclick = () => showDetail(p);
     one("#cards").append(card);
   });
+
+  // 등급 선택은 공개 안내만 바꿉니다. 회원용 일정표와 개별 혜택은 배포 파일에 포함하지 않습니다.
+  const club = one("#membership");
+  const tierButtons = [];
+  function showTier(tier) {
+    if (!club || !tier) return;
+    club.dataset.tone = tier.id;
+    tierButtons.forEach((btn, i) => btn.setAttribute("aria-pressed", tiers[i] === tier));
+    one(".pass-tier").textContent = tier.name;
+    const pass = one(".club-pass");
+    if (!reduced.matches && pass.animate) {
+      pass.animate([{opacity:.6,translate:"0 7px"},{opacity:1,translate:"0 0"}], {duration:260,easing:"ease-out"});
+    }
+    const list = el("ul");
+    tier.benefits.forEach(line => {
+      const item = el("li");
+      item.append(icon("check"), line);
+      list.append(item);
+    });
+    const links = el("div", "club-links");
+    links.append(el("span", "", "이용 패키지"));
+    const included = tiers.slice(0, tiers.indexOf(tier) + 1);
+    included.forEach(level => {
+      packages.filter(p => tierOf(p) === level).forEach(p => {
+        const link = action(p.city, () => showDetail(p), "plain");
+        link.setAttribute("aria-label", p.name + " 상품 안내");
+        link.replaceChildren(p.city, icon("diagonal"));
+        links.append(link);
+      });
+    });
+    one("#tier-info").replaceChildren(el("h3", "", tier.headline), list, links);
+    one("#club-contact span").textContent = tier.name + " 멤버십 문의";
+    one("#club-contact").onclick = () => showInquiry("", tier);
+  }
+  if (club && tiers.length) {
+    one(".pass-brand img").src = brand.logo;
+    if (brand.showName) one(".pass-brand span").textContent = brand.name;
+    // 멤버십 카드에 가는 타원 선을 겹쳐 새깁니다.
+    const ns = "http://www.w3.org/2000/svg";
+    const engraving = document.createElementNS(ns, "svg");
+    engraving.setAttribute("viewBox", "-200 -200 400 400");
+    engraving.setAttribute("class", "pass-engraving");
+    engraving.setAttribute("fill", "none");
+    engraving.setAttribute("stroke", "currentColor");
+    engraving.setAttribute("stroke-width", ".65");
+    for (let i = 0; i < 60; i++) {
+      const ring = document.createElementNS(ns, "ellipse");
+      ring.setAttribute("rx", 191);
+      ring.setAttribute("ry", 79);
+      ring.setAttribute("transform", "rotate(" + (i * 3) + ")");
+      engraving.append(ring);
+    }
+    one(".club-pass").append(engraving);
+    tiers.forEach(tier => {
+      const btn = el("button", "", tier.name);
+      btn.type = "button";
+      btn.setAttribute("aria-controls", "tier-info");
+      btn.onclick = () => showTier(tier);
+      tierButtons.push(btn);
+      one(".tier-list").append(btn);
+    });
+    showTier(tiers[0]);
+  }
 
   // 서비스와 FAQ 공통 아코디언
   function accordion(container, items, onSelect) {
@@ -394,14 +466,20 @@
       item.append(icon("check"), p[key]);
       list.append(item);
     });
-    panel.append(list, el("h3", "", "일정 안내"));
-    p.days.forEach(([title, desc], i) => {
-      const day = el("div", "day");
-      const data = el("div");
-      data.append(el("strong", "", title), el("p", "", desc));
-      day.append(el("span", "", "DAY " + pad(i + 1)), data);
-      panel.append(day);
-    });
+    const gate = el("div", "member-gate");
+    const level = tierOf(p);
+    const gateTitle = el("strong");
+    gateTitle.append(icon("lock"), "이용 등급 · " + tierLabel(p));
+    gate.append(gateTitle, el("p", "muted", "일자별 상세 일정과 회원 전용 혜택은 등급 확인 후 개별 안내합니다."));
+    if (club && level) {
+      gate.append(action(level.name + " 등급 알아보기", () => {
+        modal.close();
+        showTier(level);
+        tierButtons[tiers.indexOf(level)].focus({preventScroll:true});
+        club.scrollIntoView({block:"start"});
+      }, "plain"));
+    }
+    panel.append(list, gate);
     panel.append(el("h3", "", "별도 비용"), el("p", "muted", terms.excludes + " " + terms.notice));
     if (preview) panel.append(el("p", "muted", preview));
     const actions = el("div", "actions");
@@ -420,7 +498,7 @@
     head.append(el("th", "", "도시"));
     packages.forEach(p => head.append(el("th", "", p.city)));
     const tbody = table.createTBody();
-    const fields = [["일정", duration], ...inclusions, ["1인 예상가", price]];
+    const fields = [["회원 등급", tierLabel], ["기간", duration], ...inclusions, ["1인 예상가", price]];
     fields.forEach(([name, key]) => {
       const tr = tbody.insertRow();
       tr.append(el("th", "", name === "나이트라이프" ? "파티" : name));
@@ -441,7 +519,7 @@
   one("#compare-btn").onclick = showComparison;
 
   // 상담 문구는 기기 안에서만 만듭니다. 수집, 저장 또는 자동 전송하지 않습니다.
-  function showInquiry(id) {
+  function showInquiry(id, tier) {
     const content = one("#inquiry-template").content.cloneNode(true);
     const form = one("form", content);
     const {tour, people, start, memo} = form.elements;
@@ -451,7 +529,17 @@
       : "상담용 문구를 만들어 복사할 수 있습니다. 실제 전송이나 예약은 이루어지지 않습니다.";
     tour.add(new Option("맞춤 일정 상담", ""));
     packages.forEach(p => tour.add(new Option(p.name + " · " + duration(p), p.id)));
-    tour.value = id || "";
+    tiers.forEach(t => tour.add(new Option(t.name + " 멤버십", "club-" + t.id)));
+    tour.value = tier ? "club-" + tier.id : id || "";
+    const heading = one("#modal-title", content);
+    const syncInquiry = () => {
+      const member = tiers.find(t => "club-" + t.id === tour.value);
+      heading.textContent = member ? "멤버십 문의" : "1:1 상담 문의";
+      one(".fields", form).hidden = !!member;
+      start.disabled = people.disabled = !!member;
+      memo.placeholder = member ? "가입 조건이나 등급별 혜택 등 궁금한 점을 적어 주세요." : "예) 침실 3개, 늦은 밤 공항 픽업 희망";
+    };
+    tour.onchange = syncInquiry;
     for (let count = 1; count <= 10; count++) people.add(new Option(count + "명"));
     people.add(new Option("11명 이상"));
     people.value = "4명";
@@ -465,10 +553,14 @@
     });
     form.onsubmit = async e => {
       e.preventDefault();
+      const selected = packages.find(p => p.id === tour.value);
+      const isClub = one(".fields", form).hidden;
       const text = [
         "[" + brand.name + "] " + tour.selectedOptions[0].text + " 문의드립니다.",
-        "출발일 " + (start.value || "미정"),
-        "인원 " + people.value, memo.value.trim()
+        isClub ? "가입 조건과 이용 가능한 패키지, 회원 혜택을 알고 싶습니다." : "",
+        selected ? tierLabel(selected) + " 상품의 상세 일정과 회원 혜택 안내를 부탁드립니다." : "",
+        isClub ? "" : "출발일 " + (start.value || "미정"),
+        isClub ? "" : "인원 " + people.value, memo.value.trim()
       ].filter(Boolean).join("\n");
       try {
         await navigator.clipboard.writeText(text);
@@ -490,6 +582,7 @@
       link.append(icon("diagonal"));
       content.append(link);
     }
+    syncInquiry();
     openModal("inquiry", content);
   }
   all("[data-inquiry]").forEach(btn => btn.onclick = () => showInquiry());
