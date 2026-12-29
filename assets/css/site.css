@@ -95,6 +95,16 @@ nav a:hover::after { transform: scaleX(1); }
 .contact:hover { color: #17130e; background: var(--gold); border-color: var(--gold); }
 .contact .icon { width: 18px; height: 18px; }
 #menu { display: none; }
+nav a[href="#membership"], .mobile-club { color: var(--gold-light); }
+.mobile-club { display: none; }
+@media (min-width: 901px) and (max-width: 1070px) {
+  .header-wrap { width: 94%; }
+  .header-wrap .brand { font-size: 24px; }
+  nav { gap: 19px; }
+  .header-actions { gap: 12px; }
+  .contact { padding-inline: 12px; }
+  .contact-more { display: none; }
+}
 
 /* 03. 메인 슬라이드 */
 .hero {
@@ -167,6 +177,102 @@ h1 em {
 
 .disclaimer { font-size: 13px; color: #999697; margin-top: 32px; white-space: pre-wrap; }
 
+/* 멤버십 */
+#membership { border-top: 1px solid var(--line); background: radial-gradient(ellipse 40% 68% at 29% 52%, #62472538, transparent); }
+#membership[data-tone="platinum"] { background: radial-gradient(ellipse 40% 68% at 29% 52%, #44506540, transparent); }
+#membership[data-tone="black"] { background: radial-gradient(ellipse 40% 68% at 29% 52%, #62594239, transparent); }
+.club-grid {
+  display: grid; grid-template-columns: 49% 44%; justify-content: space-between;
+  grid-template-areas: "pass intro" "pass tiers" "pass info";
+}
+.club-intro { grid-area: intro; }
+.tier-list { grid-area: tiers; display: flex; gap: clamp(20px,3vw,56px); border-bottom: 1px solid var(--line); margin: 24px 0; }
+.tier-list button { position: relative; font: 400 23px/1.35 var(--serif); color: var(--muted); padding: 7px 0 13px; }
+.tier-list button:hover, .tier-list button[aria-pressed=true] { color: var(--gold-light); }
+.tier-list button[aria-pressed=true]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--gold); }
+.pass-stage { grid-area: pass; display: grid; align-items: center; justify-items: center; min-width: 0; }
+.club-pass {
+  position: relative; isolation: isolate; overflow: hidden; width: min(91%, 510px); aspect-ratio: 1.62;
+  display: flex; flex-direction: column; align-items: start; justify-content: space-between;
+  border: 1px solid #ffebbf9c; border-radius: clamp(13px,1.5vw,22px); container-type: inline-size;
+  padding: min(6.8%,38px); color: #382811; transform: rotate(-5deg);
+  box-shadow: 0 2px 0 #907644, 0 27px 47px -10px #000d, inset 0 0 5px #ffefc780;
+  background: linear-gradient(115deg,#96723f -14%,#e0bd81 21%,#ffe9b9 40%,#cda465 67%,#a38250 86%,#e5c48b 101%);
+}
+.club-pass::before, .club-pass::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+.club-pass::before { inset: 0; background: repeating-linear-gradient(0deg,transparent 0 1px,#fff2 1.5px, #160e000c 2px); opacity: .58; }
+.club-pass::after { inset: 3.4% 2.1%; border: 1px solid currentColor; border-radius: 3cqi; opacity: .27; }
+[data-tone="platinum"] .club-pass {
+  color: #212d39; border-color: #e7f0fd9c; box-shadow: 0 2px 0 #606d7a,0 27px 47px -10px #000d,inset 0 0 5px #fff9;
+  background: linear-gradient(115deg,#858d9c -14%,#c1ccdb 21%,#f4f6f9 40%,#adbbcb 67%,#8897a8 86%,#d0d8e1 101%);
+}
+[data-tone="black"] .club-pass {
+  color: #f1d198; border-color: #deb67687; box-shadow: 0 2px 0 #7d6c50,0 27px 47px -10px #000d,inset 0 0 5px #d8c8ad3b;
+  background: linear-gradient(115deg,#111114,#28292c 26%,#171819 43%,#080808 71%,#1b1b1c);
+}
+[data-tone="black"] .club-pass::before { opacity: .2; }
+.pass-engraving, .pass-compass { position: absolute; left: 78%; top: 50%; transform: translate(-50%,-50%); width: 76%; height: auto; z-index: -1; opacity: .67; }
+.pass-compass { width: 23%; opacity: .85; }
+.pass-brand { display: flex; align-items: center; gap: 2.1cqi; font: 400 5.4cqi/1 var(--serif); letter-spacing: .15em; }
+.pass-brand img { width: auto; height: 8cqi; max-width: 42cqi; object-fit: contain; filter: brightness(.25); }
+[data-tone="black"] .pass-brand img { filter: none; }
+.pass-tier { font: italic 400 12cqi/1 var(--serif); letter-spacing: -.04em; text-shadow: 0 1px #fff2; margin-left: -.04em; }
+[data-tone="platinum"] .pass-tier { font-size: 11cqi; }
+.pass-foot { font: 600 2.3cqi/1 Arial, sans-serif; letter-spacing: .22em; }
+.club-info { grid-area: info; }
+#tier-info h3 { font-size: 19px; }
+#tier-info ul { display: grid; gap: 6px; margin-top: 12px; list-style: none; }
+#tier-info li { display: flex; align-items: baseline; gap: 10px; color: #d0ccc6; font-size: 15px; }
+#tier-info .icon { align-self: flex-start; margin-top: 4px; width: 16px; height: 16px; color: var(--gold); }
+.club-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 17px; margin-top: 14px; font-size: 14px; }
+.club-links > span { color: var(--muted); }
+.club-links .plain { gap: 3px; min-height: 42px; font-weight: 500; }
+.club-links .icon { width: 15px; height: 15px; }
+.club-links .plain:hover, .member-gate .plain:hover { color: var(--gold-light); }
+#club-contact { margin-top: 22px; }
+#club-status { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; }
+.tier-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: #d4cfc6; letter-spacing: 0; }
+.tier-tag .icon { width: 14px; height: 14px; }
+.member-gate { padding: 22px; margin-top: 25px; border: 1px solid #dfc29442; border-radius: 4px; background: #dfc29406; }
+.member-gate strong { color: var(--gold-light); font-weight: 500; }
+.member-gate strong .icon { width: 18px; margin-right: 8px; vertical-align: -.3em; }
+.member-gate p { margin: 10px 0; }
+.member-gate .plain { margin-top: 6px; font-size: 14px; }
+@media (max-width: 900px) {
+  .mobile-club { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; white-space: nowrap; }
+  .club-grid { grid-template-columns: 46% 49%; }
+  .club-links { gap: 0 11px; }
+}
+@media (max-width: 760px) {
+  .club-grid { grid-template-columns: 100%; grid-template-areas: "intro" "tiers" "pass" "info"; max-width: 520px; }
+  .tier-list { margin: 18px 0 29px; gap: 0; justify-content: space-around; }
+  .tier-list button { flex: 1; font-size: 21px; }
+  .pass-stage { margin: 4px 0 32px; }
+  .club-pass { width: 94%; transform: rotate(-3deg); }
+  #club-contact { width: 100%; margin-top: 18px; }
+  #tier-info h3 { font-size: 18px; }
+  #tier-info li { font-size: 14px; }
+  #club-status { font-size: 12px; }
+}
+@media (max-width: 680px) {
+  .mobile-club { font-size: 13px; }
+  .contact-more { display: none; }
+  .header-wrap { gap: 4px; }
+  .member-gate { padding: 16px; }
+}
+@media (max-width: 410px) {
+  .header-wrap .header-actions { gap: 9px; }
+  .header-wrap .contact { padding-inline: 8px; }
+  .header-wrap .contact .icon { display: none; }
+}
+@media (max-width: 359px) {
+  .header-wrap .brand { font-size: 18px; }
+  .header-wrap .brand img { width: 24px; }
+  .mobile-club, .club-links { font-size: 12px; }
+  .header-wrap .header-actions { gap: 6px; }
+}
+
 /* 05. 서비스, 이용 안내, FAQ */
 #services { background: #121214; }
 .service-grid { display: grid; grid-template-columns: 40% 52%; justify-content: space-between; align-items: center; }
@@ -219,15 +325,11 @@ dialog h3 { margin: 30px 0 12px; font-size: 18px; color: var(--gold); }
 .lead, .form-note { margin: 14px 0 25px; color: #c9c6c2; font-size: 15px; line-height: 1.8; }
 .fee { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 15px; border-block: 1px solid var(--line); padding: 18px 0; }
 .fee strong { font-size: 21px; font-weight: 500; }
-.fee span, .muted, .day p { font-size: 14px; color: var(--muted); }
+.fee span, .muted { font-size: 14px; color: var(--muted); }
 .muted + .muted { margin-top: 10px; }
 .include { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 16px; font-size: 15px; }
 .include li { display: flex; align-items: baseline; gap: 9px; }
 .include .icon { color: var(--gold); width: 16px; height: 16px; align-self: start; margin-top: 4px; }
-.day { display: flex; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.day span { color: var(--gold); font: 12px/2 Arial, sans-serif; letter-spacing: .09em; flex: none; }
-.day strong { font-weight: 500; }
-.day p { margin-top: 3px; }
 .actions { display: flex; position: sticky; bottom: 0; padding: 16px 42px; border-top: 1px solid var(--line); background: #141416fa; gap: 14px; }
 .actions .gold { flex: 1; }
 .actions .back { padding-inline: 12px; }
