@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c0c0e">
+  <meta name="robots" content="noindex,nofollow">
+  <title>베트남 프라이빗 VIP 투어</title>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="icon" href="assets/images/velor.svg" type="image/svg+xml">
+  <script defer src="assets/js/content.js"></script>
+  <script defer src="assets/js/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#packages">패키지로 바로 가기</a>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="long-arrow" viewBox="0 0 30 20"><path d="M1 10h27m-7-7 7 7-7 7"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.5-8 12-8 12s-8-6.5-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M22 11.3c0 5-4.6 8.6-10 8.6a13 13 0 0 1-3.7-.6L3.5 21l1.1-4.2A7.8 7.8 0 0 1 2 11.3c0-4.8 4.5-8.6 10-8.6s10 3.8 10 8.6Z"/><path d="M8 11.5h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.2"/></symbol>
+    <symbol id="compare" viewBox="0 0 24 24"><path d="M3 7h18l-4-4m4 14H3l4 4"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/></symbol>
+    <symbol id="photos" viewBox="0 0 24 24"><rect x="5" y="3" width="16" height="15" rx="2"/><path d="M2 6v13a2 2 0 0 0 2 2h14M5 15l5-5 4 4 3-3 4 4"/><circle cx="16" cy="7.4" r="1.4"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 4v-1H3v13h1"/></symbol>
+  </svg>
+  <header class="site-header" id="header">
+    <div class="wrap header-wrap">
+      <a class="brand" href="#home"></a>
+      <nav id="nav" aria-label="주요 메뉴">
+        <a href="#packages">투어 패키지</a>
+        <a href="#services">프라이빗 서비스</a>
+        <a href="#process">이용 절차</a>
+        <a href="#faq">자주 묻는 질문</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="contact" data-inquiry><svg class="icon"><use href="#chat"/></svg>1:1 상담 문의</button>
+        <button type="button" id="menu" aria-label="메뉴 열기" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="home" class="hero" aria-label="대표 여행 상품" aria-roledescription="슬라이드">
+      <div class="hero-images" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <div class="eyebrow">Vietnam Private Concierge</div>
+          <div id="slide-text" aria-live="polite" aria-atomic="true">
+            <h1 lang="en"><span></span> <em></em></h1>
+            <p></p>
+          </div>
+          <div class="hero-actions">
+            <a class="button gold" href="#packages">패키지 둘러보기<svg class="icon long"><use href="#long-arrow"/></svg></a>
+            <button id="show-photos" type="button"><svg class="icon"><use href="#photos"/></svg><span></span></button>
+          </div>
+        </div>
+        <div class="hero-bottom">
+          <div class="controls">
+            <button type="button" class="circle" id="prev" aria-label="이전 여행지"><svg class="icon reverse"><use href="#chevron"/></svg></button>
+            <button type="button" class="circle" id="next" aria-label="다음 여행지"><svg class="icon"><use href="#chevron"/></svg></button>
+            <div class="counter" aria-hidden="true"><span id="current"></span><span class="track"></span><span id="total"></span></div>
+          </div>
+          <button class="location" type="button" id="location"><svg class="icon"><use href="#pin"/></svg><span></span></button>
+        </div>
+      </div>
+    </section>
+    <section id="packages" class="wrap packages section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Signature Packages</div>
+          <h2>시그니처 패키지</h2>
+        </div>
+        <button class="compare" type="button" id="compare-btn"><svg class="icon"><use href="#compare"/></svg>패키지 비교하기</button>
+      </div>
+      <div id="cards"></div>
+      <p class="disclaimer" id="pricing-note"></p>
+    </section>
+    <section id="services" class="section">
+      <div class="wrap service-grid">
+        <div>
+          <div class="eyebrow">Private Services</div>
+          <h2>프라이빗 서비스</h2>
+          <div class="service-list" id="service-list"></div>
+        </div>
+        <div class="service-photo">
+          <img id="service-image" loading="lazy" alt="">
+          <div class="photo-legend"></div>
+        </div>
+      </div>
+    </section>
+    <section id="process" class="section wrap">
+      <div class="eyebrow">How It Works</div>
+      <h2>이용 절차</h2>
+      <ol class="steps" id="steps"></ol>
+    </section>
+    <section id="faq" class="section wrap">
+      <div><div class="eyebrow">FAQ</div><h2>자주 묻는 질문</h2></div>
+      <div id="questions"></div>
+    </section>
+    <section class="closing">
+      <img alt="" class="closing-photo" loading="lazy">
+      <div class="wrap">
+        <div class="eyebrow">Private Concierge</div>
+        <h2>원하는 밤은 어떤 모습인가요?</h2>
+        <button type="button" class="button gold" data-inquiry>맞춤 상담 문의<svg class="icon long"><use href="#long-arrow"/></svg></button>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <div><a class="brand" href="#home"></a><p id="footer-info"></p></div>
+    <a class="top" href="#home" aria-label="맨 위로">TOP <svg class="icon"><use href="#arrow"/></svg></a>
+  </footer>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <button class="circle close" type="button" aria-label="닫기"><svg class="icon"><use href="#close"/></svg></button>
+    <div id="modal-body"></div>
+  </dialog>
+  <dialog id="viewer" aria-label="여행 사진 크게 보기">
+    <div class="viewer-header">
+      <h2 id="viewer-title"></h2>
+      <button type="button" class="circle" aria-label="사진 닫기" autofocus><svg class="icon"><use href="#close"/></svg></button>
+      <button type="button" id="photo-detail">상세 일정<svg class="icon"><use href="#diagonal"/></svg></button>
+    </div>
+    <div class="viewer-body"></div>
+  </dialog>
+  <template id="package-template">
+    <article class="card">
+      <button type="button" class="card-link">
+        <span class="card-copy">
+          <span class="meta"></span>
+          <span class="card-title"></span>
+          <span class="amenities"></span>
+          <span class="card-footer"><span class="price"></span><span class="circle"><svg class="icon"><use href="#diagonal"/></svg></span></span>
+        </span>
+      </button>
+    </article>
+  </template>
+  <template id="inquiry-template">
+    <div class="eyebrow">Private Concierge</div>
+    <h2 id="modal-title" tabindex="-1">1:1 상담 문의</h2>
+    <p class="form-note"></p>
+    <form id="inquiry">
+      <label>희망 패키지<select name="tour"></select></label>
+      <div class="fields">
+        <label>출발일 <small>선택</small><input type="date" name="start"></label>
+        <label>인원<select name="people"></select></label>
+      </div>
+      <label>요청 사항 <small>선택</small><textarea name="memo" rows="3" maxlength="350" placeholder="예) 침실 3개, 늦은 밤 공항 픽업 희망"></textarea></label>
+      <button class="button gold" type="submit">문의 문구 복사<svg class="icon"><use href="#copy"/></svg></button>
+      <p role="status" class="status"></p>
+      <textarea class="copy-fallback" aria-label="직접 복사할 문의 문구" rows="5" hidden readonly></textarea>
+    </form>
+  </template>
+  <noscript>패키지와 일정을 확인하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+</body>
+</html>
