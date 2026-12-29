@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const { brand, packages, terms, services, steps, faq, tiers = [] } = window.TOUR;
+  const { brand, packages, terms, services, steps, faq, tiers } = window.TOUR;
   const one = (selector, root = document) => root.querySelector(selector);
   const all = (selector, root = document) => [...root.querySelectorAll(selector)];
   const el = (tag, className, text) => {
@@ -21,13 +21,6 @@
   };
   const pad = n => String(n).padStart(2, "0");
   const duration = p => p.nights + "박 " + (p.nights + 1) + "일";
-  const tierOf = p => tiers.find(t => t.id === p.minTier);
-  const tierLabel = p => {
-    const tier = tierOf(p);
-    if (!tier) return "등급 문의";
-    return tier.name + (tier === tiers.at(-1) ? " 전용" : " 이상");
-  };
-  const price = p => p.price == null ? "개별 견적" : p.price.toLocaleString("ko-KR") + "원~";
   const intro = p => p.city + "  ·  " + duration(p);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const preview = brand.preview ? "테스트용 예시 상품입니다. 실제 예약과 결제는 진행되지 않습니다." : "";
@@ -62,7 +55,7 @@
   });
   one("#footer-info").textContent = brand.subtitle + "  ·  성인 전용  " + (brand.preview ? " ·  테스트 페이지" : "");
   one(".closing-photo").src = packages[packages.length - 1].hero;
-  one("#pricing-note").textContent = [terms.basis, preview].filter(Boolean).join("  |  ");
+  one(".disclaimer").textContent = preview;
 
   const menu = one("#menu");
   const header = one("#header");
@@ -274,7 +267,7 @@
     const tour = packages.find(p => p.id === viewer.dataset.tour);
     viewer.close();
     if (!modal.open) showDetail(tour);
-    one(".member-gate", modal)?.scrollIntoView({block: "center", behavior: reduced.matches ? "instant" : "smooth"});
+    one(".offer-head", modal)?.scrollIntoView({block: "center", behavior: reduced.matches ? "instant" : "smooth"});
   };
   viewer.addEventListener("close", () => one(".viewer-body").replaceChildren());
   viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); });
@@ -296,50 +289,68 @@
       badge.hidden = !p.label;
     }
     one(".meta", card).textContent = intro(p);
-    const tag = el("span", "tier-tag");
-    tag.append(icon("lock"), tierLabel(p));
-    one(".meta", card).append(tag);
     one(".card-title", card).textContent = p.name;
-    one(".amenities", card).textContent = p.stay + " · " + p.nightlife;
-    one(".price", card).textContent = price(p);
+    one(".amenities", card).textContent = p.highlights;
+    one(".card-footer span", card).textContent = "등급별 구성 보기";
     one(".card-link", card).onclick = () => showDetail(p);
     one("#cards").append(card);
   });
 
-  // 등급 선택은 공개 안내만 바꿉니다. 회원용 일정표와 개별 혜택은 배포 파일에 포함하지 않습니다.
+  // 공개 구성만 비교합니다. 도시와 등급 선택은 서로 독립적이며 계정 권한에 영향을 주지 않습니다.
   const club = one("#membership");
-  const tierButtons = [];
-  function showTier(tier) {
-    if (!club || !tier) return;
+  const tierList = one(".tier-list", club);
+  const cityList = one(".club-cities", club);
+  let currentPackage = packages[0];
+  let currentTier = tiers[0];
+  const features = [
+    ["숙소", "stay", "bed"],
+    ["전용 차량", "ride", "car"],
+    ["클럽 테이블", "table", "lounge"],
+    ["다이닝", "dining", "dinner"]
+  ];
+  function featureList(p, tier) {
+    const list = el("dl", "specs");
+    const values = p.options[tier.id];
+    for (const [label, key, symbol] of features) {
+      const term = el("dt");
+      term.append(icon(symbol), label);
+      list.append(term, el("dd", "", values[key]));
+    }
+    return list;
+  }
+  function markActive(group, value) {
+    for (const btn of group.children) btn.setAttribute("aria-pressed", btn.value === value.id);
+  }
+  function setupSwitch(group, items, label, handler) {
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", label);
+    items.forEach(item => {
+      const btn = el("button", "", item.city || item.name);
+      btn.type = "button";
+      btn.value = item.id;
+      btn.onclick = () => {
+        if (btn.getAttribute("aria-pressed") !== "true") handler(item);
+      };
+      group.append(btn);
+    });
+  }
+  function selectOffer(p, tier) {
+    currentPackage = p;
+    currentTier = tier;
+    if (!cityList) return;
+    const changed = club.dataset.tone !== tier.id;
     club.dataset.tone = tier.id;
-    tierButtons.forEach((btn, i) => btn.setAttribute("aria-pressed", tiers[i] === tier));
+    markActive(tierList, tier);
+    markActive(cityList, p);
     one(".pass-tier").textContent = tier.name;
     const pass = one(".club-pass");
-    if (!reduced.matches && pass.animate) {
+    if (changed && !reduced.matches && pass.animate) {
       pass.animate([{opacity:.6,translate:"0 7px"},{opacity:1,translate:"0 0"}], {duration:260,easing:"ease-out"});
     }
-    const list = el("ul");
-    tier.benefits.forEach(line => {
-      const item = el("li");
-      item.append(icon("check"), line);
-      list.append(item);
-    });
-    const links = el("div", "club-links");
-    links.append(el("span", "", "이용 패키지"));
-    const included = tiers.slice(0, tiers.indexOf(tier) + 1);
-    included.forEach(level => {
-      packages.filter(p => tierOf(p) === level).forEach(p => {
-        const link = action(p.city, () => showDetail(p), "plain");
-        link.setAttribute("aria-label", p.name + " 상품 안내");
-        link.replaceChildren(p.city, icon("diagonal"));
-        links.append(link);
-      });
-    });
-    one("#tier-info").replaceChildren(el("h3", "", tier.headline), list, links);
-    one("#club-contact span").textContent = tier.name + " 멤버십 문의";
-    one("#club-contact").onclick = () => showInquiry("", tier);
+    one("#tier-info").replaceChildren(featureList(p, tier));
+    one("#club-contact span").textContent = p.city + " " + tier.name + " 문의";
   }
-  if (club && tiers.length) {
+  if (cityList) {
     one(".pass-brand img").src = brand.logo;
     if (brand.showName) one(".pass-brand span").textContent = brand.name;
     // 멤버십 카드에 가는 타원 선을 겹쳐 새깁니다.
@@ -358,15 +369,11 @@
       engraving.append(ring);
     }
     one(".club-pass").append(engraving);
-    tiers.forEach(tier => {
-      const btn = el("button", "", tier.name);
-      btn.type = "button";
-      btn.setAttribute("aria-controls", "tier-info");
-      btn.onclick = () => showTier(tier);
-      tierButtons.push(btn);
-      one(".tier-list").append(btn);
-    });
-    showTier(tiers[0]);
+    setupSwitch(tierList, tiers, "멤버십 등급 선택", tier => selectOffer(currentPackage, tier));
+    setupSwitch(cityList, packages, "멤버십 도시 선택", p => selectOffer(p, currentTier));
+    one("#club-contact").onclick = () => showInquiry(currentPackage, currentTier);
+    one("#tier-compare").onclick = () => showComparison("tiers");
+    selectOffer(currentPackage, currentTier);
   }
 
   // 서비스와 FAQ 공통 아코디언
@@ -445,7 +452,6 @@
     const r = modal.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) modal.close();
   });
-  const inclusions = [["숙박", "stay"], ["나이트라이프", "nightlife"], ["이동", "ride"], ["다이닝", "extra"]];
   function showDetail(p, fromTable = false) {
     const content = document.createDocumentFragment();
     const gallery = makeGallery(p, "detail");
@@ -457,89 +463,111 @@
       panel.append(logo);
     }
     panel.append(titleBlock(intro(p), p.name), el("p", "lead", p.summary));
-    const fee = el("div", "fee");
-    fee.append(el("strong", "", price(p)), el("span", "", terms.basis));
-    panel.append(fee, el("h3", "", "포함 서비스"));
-    const list = el("ul", "include");
-    inclusions.forEach(([,key]) => {
-      const item = el("li");
-      item.append(icon("check"), p[key]);
-      list.append(item);
-    });
-    const gate = el("div", "member-gate");
-    const level = tierOf(p);
-    const gateTitle = el("strong");
-    gateTitle.append(icon("lock"), "이용 등급 · " + tierLabel(p));
-    gate.append(gateTitle, el("p", "muted", "일자별 상세 일정과 회원 전용 혜택은 등급 확인 후 개별 안내합니다."));
-    if (club && level) {
-      gate.append(action(level.name + " 등급 알아보기", () => {
-        modal.close();
-        showTier(level);
-        tierButtons[tiers.indexOf(level)].focus({preventScroll:true});
-        club.scrollIntoView({block:"start"});
-      }, "plain"));
-    }
-    panel.append(list, gate);
-    panel.append(el("h3", "", "별도 비용"), el("p", "muted", terms.excludes + " " + terms.notice));
+    const tabHead = el("div", "offer-head");
+    const compare = el("button", "compare");
+    compare.type = "button";
+    compare.append(icon("compare"), "등급 비교");
+    compare.onclick = () => showComparison("tiers");
+    tabHead.append(el("h3", "", "등급별 구성"), compare);
+    const tabs = el("div", "tier-list");
+    const info = el("div", "offer-info");
+    info.setAttribute("aria-live", "polite");
+    const note = el("p", "member-note");
+    note.append(icon("lock"), "상세 일정과 회원 전용 혜택은 개별 상담에서 안내합니다.");
+    panel.append(tabHead, tabs, info, note, el("p", "muted", terms.notice + " " + terms.excludes));
     if (preview) panel.append(el("p", "muted", preview));
     const actions = el("div", "actions");
-    if (fromTable) actions.append(action("비교표", showComparison, "back"));
-    actions.append(action("이 패키지 문의하기", () => showInquiry(p.id)));
+    if (fromTable) actions.append(action("비교표", () => showComparison(fromTable), "back"));
+    const contact = action("", () => showInquiry(p, currentTier));
+    actions.append(contact);
+    const renderOffer = tier => {
+      selectOffer(p, tier);
+      markActive(tabs, tier);
+      info.replaceChildren(featureList(p, tier));
+      contact.replaceChildren(tier.name + " 구성 문의", icon("arrow"));
+    };
+    setupSwitch(tabs, tiers, p.city + " 등급 선택", renderOffer);
+    renderOffer(currentTier);
     content.append(gallery, panel, actions);
     openModal("detail", content);
   }
-  function showComparison() {
-    const content = titleBlock("Compare", "패키지 비교");
+
+  // 등급 비교는 도시를 고정하고, 도시 비교는 등급을 고정합니다.
+  function showComparison(mode) {
+    const byTier = mode === "tiers";
+    const content = titleBlock("Compare", byTier ? "등급별 구성 비교" : "도시별 패키지 비교");
+    const switcher = el("div", byTier ? "club-cities" : "tier-list");
     const scroll = el("div", "table-wrap");
     const table = el("table");
-    if (packages.length > 3) table.style.minWidth = (packages.length + 1) * 128 + "px";
-    table.setAttribute("aria-label", "상품별 일정 및 포함 서비스 비교");
-    const head = table.createTHead().insertRow();
-    head.append(el("th", "", "도시"));
-    packages.forEach(p => head.append(el("th", "", p.city)));
-    const tbody = table.createTBody();
-    const fields = [["회원 등급", tierLabel], ["기간", duration], ...inclusions, ["1인 예상가", price]];
-    fields.forEach(([name, key]) => {
-      const tr = tbody.insertRow();
-      tr.append(el("th", "", name === "나이트라이프" ? "파티" : name));
-      packages.forEach(p => { tr.insertCell().textContent = typeof key === "function" ? key(p) : p[key]; });
+    const render = () => {
+      const fixed = byTier ? currentPackage : currentTier;
+      markActive(switcher, fixed);
+      const columns = byTier
+        ? tiers.map(tier => ({ p: fixed, tier, title: tier.name }))
+        : packages.map(p => ({ p, tier: fixed, title: p.city }));
+      table.replaceChildren();
+      table.setAttribute("aria-label", byTier ? fixed.city + " 등급별 구성" : fixed.name + " 도시별 구성");
+      if (columns.length > 3) table.style.minWidth = (columns.length + 1) * 128 + "px";
+      const head = table.createTHead().insertRow();
+      head.append(el("th", "", byTier ? "등급" : "도시"));
+      columns.forEach(({title}) => {
+        const th = el("th", "", title);
+        th.scope = "col";
+        head.append(th);
+      });
+      const tbody = table.createTBody();
+      function row(name, makeCell) {
+        const tr = tbody.insertRow();
+        const th = el("th", "", name);
+        th.scope = "row";
+        tr.append(th);
+        columns.forEach(col => tr.insertCell().append(makeCell(col)));
+      }
+      if (!byTier) row("기간", ({p}) => duration(p));
+      features.forEach(([label, key]) => {
+        row(label, ({p, tier}) => p.options[tier.id][key]);
+      });
+      row("상품", ({p, tier}) => {
+        const link = action("상세", () => {
+          selectOffer(p, tier);
+          showDetail(p, mode);
+        }, "plain");
+        link.setAttribute("aria-label", p.city + " " + tier.name + " 상세 보기");
+        return link;
+      });
+    };
+    setupSwitch(switcher, byTier ? packages : tiers, byTier ? "비교할 도시 선택" : "비교할 등급 선택", item => {
+      if (byTier) selectOffer(item, currentTier);
+      else selectOffer(currentPackage, item);
+      render();
     });
-    const links = tbody.insertRow();
-    links.append(el("th", "", "상품"));
-    packages.forEach(p => {
-      const link = action("상세", () => showDetail(p, true), "plain");
-      link.setAttribute("aria-label", p.name + " 상세 보기");
-      links.insertCell().append(link);
-    });
+    render();
     scroll.append(table);
-    content.append(scroll, el("p", "muted", terms.basis + ". " + terms.excludes));
+    const toggle = action(byTier ? "도시별로 비교하기" : "등급별로 비교하기",
+      () => showComparison(byTier ? "cities" : "tiers"), "plain");
+    content.append(switcher, scroll, toggle, el("p", "muted", terms.notice));
     if (preview) content.append(el("p", "muted", preview));
     openModal("comparison", content);
   }
-  one("#compare-btn").onclick = showComparison;
+  one("#compare-btn").onclick = () => showComparison("cities");
 
   // 상담 문구는 기기 안에서만 만듭니다. 수집, 저장 또는 자동 전송하지 않습니다.
-  function showInquiry(id, tier) {
+  function showInquiry(p, tier) {
     const content = one("#inquiry-template").content.cloneNode(true);
     const form = one("form", content);
-    const {tour, people, start, memo} = form.elements;
+    const {tour, level, people, start, memo} = form.elements;
     const chat = /^https:\/\//i.test(brand.chatUrl);
     one(".form-note", content).textContent = chat
       ? "문의를 복사한 후 상담 채널에 붙여 넣어 주세요. 이곳에서 자동 전송되지는 않습니다."
       : "상담용 문구를 만들어 복사할 수 있습니다. 실제 전송이나 예약은 이루어지지 않습니다.";
     tour.add(new Option("맞춤 일정 상담", ""));
     packages.forEach(p => tour.add(new Option(p.name + " · " + duration(p), p.id)));
-    tiers.forEach(t => tour.add(new Option(t.name + " 멤버십", "club-" + t.id)));
-    tour.value = tier ? "club-" + tier.id : id || "";
-    const heading = one("#modal-title", content);
-    const syncInquiry = () => {
-      const member = tiers.find(t => "club-" + t.id === tour.value);
-      heading.textContent = member ? "멤버십 문의" : "1:1 상담 문의";
-      one(".fields", form).hidden = !!member;
-      start.disabled = people.disabled = !!member;
-      memo.placeholder = member ? "가입 조건이나 등급별 혜택 등 궁금한 점을 적어 주세요." : "예) 침실 3개, 늦은 밤 공항 픽업 희망";
-    };
-    tour.onchange = syncInquiry;
+    tour.value = p?.id || "";
+    if (level) {
+      level.add(new Option("등급 안내 요청", ""));
+      tiers.forEach(t => level.add(new Option(t.name, t.id)));
+      level.value = tier?.id || "";
+    }
     for (let count = 1; count <= 10; count++) people.add(new Option(count + "명"));
     people.add(new Option("11명 이상"));
     people.value = "4명";
@@ -553,14 +581,12 @@
     });
     form.onsubmit = async e => {
       e.preventDefault();
-      const selected = packages.find(p => p.id === tour.value);
-      const isClub = one(".fields", form).hidden;
+      const requested = tiers.find(t => t.id === level?.value);
       const text = [
         "[" + brand.name + "] " + tour.selectedOptions[0].text + " 문의드립니다.",
-        isClub ? "가입 조건과 이용 가능한 패키지, 회원 혜택을 알고 싶습니다." : "",
-        selected ? tierLabel(selected) + " 상품의 상세 일정과 회원 혜택 안내를 부탁드립니다." : "",
-        isClub ? "" : "출발일 " + (start.value || "미정"),
-        isClub ? "" : "인원 " + people.value, memo.value.trim()
+        requested ? "관심 등급 " + requested.name : "등급별 구성 안내를 부탁드립니다.",
+        "출발일 " + (start.value || "미정"),
+        "인원 " + people.value, memo.value.trim()
       ].filter(Boolean).join("\n");
       try {
         await navigator.clipboard.writeText(text);
@@ -582,7 +608,6 @@
       link.append(icon("diagonal"));
       content.append(link);
     }
-    syncInquiry();
     openModal("inquiry", content);
   }
   all("[data-inquiry]").forEach(btn => btn.onclick = () => showInquiry());
