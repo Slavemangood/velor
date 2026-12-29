@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const { brand, packages, terms, services, steps, faq, tiers } = window.TOUR;
+  const { brand, packages, terms, services, steps, faq, tiers, membership } = window.TOUR;
   const one = (selector, root = document) => root.querySelector(selector);
   const all = (selector, root = document) => [...root.querySelectorAll(selector)];
   const el = (tag, className, text) => {
@@ -23,7 +23,7 @@
   const duration = p => p.nights + "박 " + (p.nights + 1) + "일";
   const intro = p => p.city + "  ·  " + duration(p);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const preview = brand.preview ? "테스트용 예시 상품입니다. 실제 예약과 결제는 진행되지 않습니다." : "";
+  const preview = brand.preview ? "테스트 페이지입니다. 실제 예약은 진행되지 않습니다." : "";
 
   // HTTPS 배포 시에는 jQuery로 접힘 효과를 적용합니다. 로컬 파일과 통신 실패 시에도 즉시 열립니다.
   if (location.protocol === "https:" && !window.jQuery) {
@@ -40,6 +40,12 @@
       element.style.display = open ? "" : "none";
     }
   }
+
+  const paymentRule = membership.amount.replace("{brand}", brand.name);
+  const membershipFAQ = [
+    ["회원 등급은 어떻게 정해지나요?", membership.basis + " 횟수별 기준은 " + tiers.map(t => t.visits + " " + t.name).join(", ") + "입니다."],
+    ["누적 이용금액에 포함되는 항목은 무엇인가요?", paymentRule]
+  ];
 
   // 브랜딩 및 내비게이션
   document.title = brand.name + " | " + brand.subtitle;
@@ -316,6 +322,9 @@
       term.append(icon(symbol), label);
       list.append(term, el("dd", "", values[key]));
     }
+    const service = el("dt");
+    service.append(icon("check"), "현지 서비스");
+    list.append(service, el("dd", "", tier.service));
     return list;
   }
   function markActive(group, value) {
@@ -328,6 +337,7 @@
       const btn = el("button", "", item.city || item.name);
       btn.type = "button";
       btn.value = item.id;
+      if (item.visits) btn.append(el("small", "visits", item.visits));
       btn.onclick = () => {
         if (btn.getAttribute("aria-pressed") !== "true") handler(item);
       };
@@ -353,22 +363,10 @@
   if (cityList) {
     one(".pass-brand img").src = brand.logo;
     if (brand.showName) one(".pass-brand span").textContent = brand.name;
-    // 멤버십 카드에 가는 타원 선을 겹쳐 새깁니다.
-    const ns = "http://www.w3.org/2000/svg";
-    const engraving = document.createElementNS(ns, "svg");
-    engraving.setAttribute("viewBox", "-200 -200 400 400");
-    engraving.setAttribute("class", "pass-engraving");
-    engraving.setAttribute("fill", "none");
-    engraving.setAttribute("stroke", "currentColor");
-    engraving.setAttribute("stroke-width", ".65");
-    for (let i = 0; i < 60; i++) {
-      const ring = document.createElementNS(ns, "ellipse");
-      ring.setAttribute("rx", 191);
-      ring.setAttribute("ry", 79);
-      ring.setAttribute("transform", "rotate(" + (i * 3) + ")");
-      engraving.append(ring);
-    }
-    one(".club-pass").append(engraving);
+    const watermark = one(".pass-mark");
+    if (watermark) watermark.src = brand.logo;
+    const policy = one(".club-policy p");
+    if (policy) policy.append(membership.basis, el("br"), paymentRule);
     setupSwitch(tierList, tiers, "멤버십 등급 선택", tier => selectOffer(currentPackage, tier));
     setupSwitch(cityList, packages, "멤버십 도시 선택", p => selectOffer(p, currentTier));
     one("#club-contact").onclick = () => showInquiry(currentPackage, currentTier);
@@ -414,7 +412,7 @@
     one(".photo-legend").textContent = services[i].en;
     if (!reduced.matches && photo.animate) photo.animate([{opacity: 0.4}, {opacity: 1}], 400);
   });
-  accordion(one("#questions"), faq);
+  accordion(one("#questions"), [...membershipFAQ, ...faq]);
   steps.forEach(([title, text], i) => {
     const li = el("li");
     li.append(el("span", "", pad(i + 1)), el("h3", "", title), el("p", "", text));
@@ -473,7 +471,7 @@
     const info = el("div", "offer-info");
     info.setAttribute("aria-live", "polite");
     const note = el("p", "member-note");
-    note.append(icon("lock"), "상세 일정과 회원 전용 혜택은 개별 상담에서 안내합니다.");
+    note.append(icon("lock"), "세부 일정과 회원 혜택은 개별로 안내해 드립니다.");
     panel.append(tabHead, tabs, info, note, el("p", "muted", terms.notice + " " + terms.excludes));
     if (preview) panel.append(el("p", "muted", preview));
     const actions = el("div", "actions");
@@ -510,8 +508,9 @@
       if (columns.length > 3) table.style.minWidth = (columns.length + 1) * 128 + "px";
       const head = table.createTHead().insertRow();
       head.append(el("th", "", byTier ? "등급" : "도시"));
-      columns.forEach(({title}) => {
+      columns.forEach(({title, tier: tierForHeader}) => {
         const th = el("th", "", title);
+        if (byTier) th.append(el("small", "visits", tierForHeader.visits));
         th.scope = "col";
         head.append(th);
       });
@@ -527,6 +526,7 @@
       features.forEach(([label, key]) => {
         row(label, ({p, tier}) => p.options[tier.id][key]);
       });
+      row("현지 서비스", ({tier}) => tier.service);
       row("상품", ({p, tier}) => {
         const link = action("상세", () => {
           selectOffer(p, tier);
@@ -559,13 +559,13 @@
     const chat = /^https:\/\//i.test(brand.chatUrl);
     one(".form-note", content).textContent = chat
       ? "문의를 복사한 후 상담 채널에 붙여 넣어 주세요. 이곳에서 자동 전송되지는 않습니다."
-      : "상담용 문구를 만들어 복사할 수 있습니다. 실제 전송이나 예약은 이루어지지 않습니다.";
+      : "아래 내용을 복사해 상담에 사용하세요. 이 페이지에서는 문의가 전송되지 않습니다.";
     tour.add(new Option("맞춤 일정 상담", ""));
     packages.forEach(p => tour.add(new Option(p.name + " · " + duration(p), p.id)));
     tour.value = p?.id || "";
     if (level) {
       level.add(new Option("등급 안내 요청", ""));
-      tiers.forEach(t => level.add(new Option(t.name, t.id)));
+      tiers.forEach(t => level.add(new Option(t.name + " · " + t.visits, t.id)));
       level.value = tier?.id || "";
     }
     for (let count = 1; count <= 10; count++) people.add(new Option(count + "명"));
@@ -584,7 +584,7 @@
       const requested = tiers.find(t => t.id === level?.value);
       const text = [
         "[" + brand.name + "] " + tour.selectedOptions[0].text + " 문의드립니다.",
-        requested ? "관심 등급 " + requested.name : "등급별 구성 안내를 부탁드립니다.",
+        requested ? "문의 등급 " + requested.name : "등급별 구성 안내를 부탁드립니다.",
         "출발일 " + (start.value || "미정"),
         "인원 " + people.value, memo.value.trim()
       ].filter(Boolean).join("\n");
