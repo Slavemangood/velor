@@ -43,7 +43,7 @@
 
   const paymentRule = membership.amount.replace("{brand}", brand.name);
   const membershipFAQ = [
-    ["회원 등급은 어떻게 정해지나요?", membership.basis],
+    ["회원 등급은 어떻게 정해지나요?", membership.basis + " " + membership.visits],
     ["누적 결제금액에는 어떤 항목이 포함되나요?", paymentRule]
   ];
 
@@ -322,8 +322,13 @@
       term.append(icon(symbol), label);
       list.append(term, el("dd", "", values[key]));
     }
+    if (terms.guide) {
+      const guide = el("dt");
+      guide.append(icon("pin"), "공통 서비스");
+      list.append(guide, el("dd", "", terms.guide));
+    }
     const service = el("dt");
-    service.append(icon("check"), "현지 서비스");
+    service.append(icon("check"), "등급별 서비스");
     list.append(service, el("dd", "", tier.service));
     return list;
   }
@@ -365,8 +370,8 @@
     if (brand.showName) one(".pass-brand span").textContent = brand.name;
     const watermark = one(".pass-mark");
     if (watermark) watermark.src = brand.logo;
-    const policy = one(".club-policy p");
-    if (policy) policy.textContent = membership.basis;
+    one(".club-intro").append(el("p", "club-basis", membership.basis));
+    one(".club-policy p").replaceChildren(paymentRule, el("br"), membership.visits);
     setupSwitch(tierList, tiers, "멤버십 등급 선택", tier => selectOffer(currentPackage, tier), { showVisits: true });
     setupSwitch(cityList, packages, "멤버십 도시 선택", p => selectOffer(p, currentTier));
     one("#club-contact").onclick = () => showInquiry(currentPackage, currentTier);
@@ -508,8 +513,9 @@
       if (columns.length > 3) table.style.minWidth = (columns.length + 1) * 128 + "px";
       const head = table.createTHead().insertRow();
       head.append(el("th", "", byTier ? "등급" : "도시"));
-      columns.forEach(({title}) => {
+      columns.forEach(({title, tier}) => {
         const th = el("th", "", title);
+        if (byTier) th.append(el("small", "visits", tier.visits));
         th.scope = "col";
         head.append(th);
       });
@@ -525,7 +531,7 @@
       features.forEach(([label, key]) => {
         row(label, ({p, tier}) => p.options[tier.id][key]);
       });
-      row("현지 서비스", ({tier}) => tier.service);
+      row("등급별 서비스", ({tier}) => tier.service);
       row("상품", ({p, tier}) => {
         const link = action("상세", () => {
           selectOffer(p, tier);
@@ -539,12 +545,14 @@
       if (byTier) selectOffer(item, currentTier);
       else selectOffer(currentPackage, item);
       render();
-    });
+    }, { showVisits: !byTier });
     render();
     scroll.append(table);
     const toggle = action(byTier ? "도시별로 비교하기" : "등급별로 비교하기",
       () => showComparison(byTier ? "cities" : "tiers"), "plain");
-    content.append(switcher, scroll, toggle, el("p", "muted", terms.notice));
+    content.append(switcher, scroll);
+    if (terms.guide) content.append(el("p", "guide-note", "전 등급 공통 · " + terms.guide));
+    content.append(toggle, el("p", "muted", terms.notice));
     if (preview) content.append(el("p", "muted", preview));
     openModal("comparison", content);
   }
@@ -564,7 +572,7 @@
     tour.value = p?.id || "";
     if (level) {
       level.add(new Option("등급 안내 요청", ""));
-      tiers.forEach(t => level.add(new Option(t.name, t.id)));
+      tiers.forEach(t => level.add(new Option(t.name + " · " + t.visits, t.id)));
       level.value = tier?.id || "";
     }
     for (let count = 1; count <= 10; count++) people.add(new Option(count + "명"));
